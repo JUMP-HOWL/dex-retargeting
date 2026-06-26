@@ -1,0 +1,14 @@
+retargeting:
+  type: vector
+  urdf_path: sharpa_ha4/left_sharpa_wave_with_wrist.urdf
+
+  # Robot-side vectors: each fingertip relative to the palm root (left_hand_C_MC).
+  target_origin_link_names: [ "left_hand_C_MC", "left_hand_C_MC", "left_hand_C_MC", "left_hand_C_MC", "left_hand_C_MC" ]
+  target_task_link_names:   [ "left_thumb_fingertip", "left_index_fingertip", "left_middle_fingertip", "left_ring_fingertip", "left_pinky_fingertip" ]
+
+  scaling_factor: 1.25
+
+  # Human-side keypoints: origin = kp0 (x5); fingertips = kp 16..20 (thumb,index,middle,ring,pinky).
+  target_link_human_indices: [ [ 0, 0, 0, 0, 0 ], [ 16, 17, 18, 19, 20 ] ]
+
+  low_pass_alpha: 1.0
