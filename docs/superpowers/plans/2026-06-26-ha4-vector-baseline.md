@@ -29,6 +29,22 @@ CLIP=/home/sharpa/dextercap/Assets/DexterHandObjects/replay_cache/d21_quality50_
 
 ---
 
+## CORRECTION (2026-06-27): per-frame mano→robot frame
+
+The original Task 4/5 used `kp @ Rᵀ` (constant `mano_to_robot_local_rotation`) to put human keypoints in the robot frame. **This is wrong** — it is 81.5° off the cache's own target directions. Evidence: a per-frame rotation maps `hand_keypoints`→`robot_hand_target_vectors_local` to 0.0°, and `Rm @ wrist_orientationₜ⁻¹` reproduces it exactly. The dataset is self-consistent (FK(d20 qpos)↔target_vectors_local = 0.4°); d20 aligns per-frame via the human wrist orientation.
+
+**Corrected transform (driver `retarget_clip` and metric tracking-angle both use it):**
+```python
+from pytransform3d import rotations as pr
+# per frame t:
+frame = Rm @ pr.matrix_from_compact_axis_angle(haa[t]).T   # Rm @ Rw_t^{-1}
+ref   = (frame @ (kp[t, task_idx] - kp[t, origin_idx]).T).T  # (5,3) robot frame
+```
+where `Rm = robot_hand_mano_to_robot_local_rotation`, `haa = hand_orientations_axis_angle (T,3)`.
+Validated end-to-end: tracking_angle_median 42.0°→**0.3°**; baseline-vs-d20 gap 11.1° / 7.7mm. A `test_tracking_angle_validity` gate (median < 10°) is added.
+
+---
+
 ### Task 1: Import HA4 asset into repo + normalize mesh refs + test harness
 
 **Files:**
