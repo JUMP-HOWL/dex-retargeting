@@ -10,7 +10,7 @@
 
 ## Global Constraints
 
-- **Interpreter (retargeting + tests):** `/mnt/netdata/Team/Personal/gjh/envs/dexmachina/bin/python` — reuse this shared env; **never `pip install` into it**. Use repo source via `PYTHONPATH`/`sys.path`, not the env's installed `dex_retargeting`.
+- **Interpreter (retargeting + tests):** `/home/sharpa/miniconda3/envs/st/bin/python` — local env with pytest 9.0.2 + full stack (pinocchio 2.7, nlopt 2.7, numpy 2.4, torch). **never `pip install` into it** (shared with another project). Use repo source via `PYTHONPATH`/`sys.path`, not the env's installed `dex_retargeting`. (Note: the `dexmachina` vePFS env has the stack but NOT pytest, so it cannot run the test suite; `st` is used for local retargeting + tests.)
 - **Repo root:** `/home/sharpa/dex-retargeting`. Work on branch `ha4-vector-baseline` (already created; `origin` = `git@github.com:JUMP-HOWL/dex-retargeting.git`).
 - **Joint ordering:** ALWAYS map joints by name. `retarget()` returns qpos in `robot.dof_joint_names` order = pinocchio **alphabetical** order (index, middle, pinky, ring, thumb). The cache `robot_hand_joint_names` is **anatomical** order (thumb, index, middle, ring, pinky). They differ.
 - **HA4 keypoint convention (from cache metadata):** origin = keypoint 0; 5 fingertips = keypoints `[16,17,18,19,20]` → `[thumb,index,middle,ring,pinky]`. Rotate keypoints into robot frame with cache `robot_hand_mano_to_robot_local_rotation` (3×3) before differencing.
@@ -22,7 +22,7 @@
 
 **Convention used in commands below:**
 ```bash
-PY=/mnt/netdata/Team/Personal/gjh/envs/dexmachina/bin/python
+PY=/home/sharpa/miniconda3/envs/st/bin/python
 REPO=/home/sharpa/dex-retargeting
 CLIP=/home/sharpa/dextercap/Assets/DexterHandObjects/replay_cache/d21_quality50_robot_root_palm_up45_v1/segment_01_rank01_Cuboid_02_3100_3799_ha4_contact.npz
 ```
