@@ -7,6 +7,7 @@ REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 
 from dex_retargeting.robot_wrapper import RobotWrapper  # noqa: E402
+from pytransform3d import rotations as pr  # noqa: E402
 
 TIP_LINKS = [
     "left_thumb_fingertip", "left_index_fingertip", "left_middle_fingertip",
@@ -58,17 +59,19 @@ def clip_metrics(baseline_qpos, baseline_dof_names, cache_npz_path, robot, scali
     tip_d20 = fingertip_positions(robot, d20, cache_names)
     fingertip_err_mm = np.linalg.norm(tip_base - tip_d20, axis=-1) * 1000.0
 
-    # tracking-angle sanity: robot (tip-origin) vs scaling * R*(kp_tip - kp0)
-    kp = d["hand_keypoints"].astype(np.float64)
-    R = d["robot_hand_mano_to_robot_local_rotation"].astype(np.float64)
+    # tracking-angle sanity: robot (tip-origin) vs scaling * frame_t*(kp_tip - kp0)
+    kp = d["hand_keypoints"].astype(float)
+    Rm = d["robot_hand_mano_to_robot_local_rotation"].astype(float)
+    haa = d["hand_orientations_axis_angle"].astype(float)
     fidx = d["robot_hand_human_finger_idxs"]
     origin_pos = _origin_position(robot, baseline_qpos, baseline_dof_names)
-    robot_vec = tip_base - origin_pos[:, None, :]                     # (T,5,3)
-    kp_robot = kp @ R.T                                              # (T,21,3)
-    human_vec = scaling * (kp_robot[:, fidx, :] - kp_robot[:, 0:1, :])  # (T,5,3)
+    robot_vec = tip_base - origin_pos[:, None, :]                        # (T,5,3)
+    human_vec = np.zeros_like(robot_vec)
+    for t in range(kp.shape[0]):
+        frame = Rm @ pr.matrix_from_compact_axis_angle(haa[t]).T
+        human_vec[t] = scaling * ((frame @ (kp[t, fidx, :] - kp[t, 0:1, :]).T).T)
     cos = (robot_vec * human_vec).sum(-1) / (
-        np.linalg.norm(robot_vec, axis=-1) * np.linalg.norm(human_vec, axis=-1) + 1e-9
-    )
+        np.linalg.norm(robot_vec, axis=-1) * np.linalg.norm(human_vec, axis=-1) + 1e-9)
     angle_deg = np.rad2deg(np.arccos(np.clip(cos, -1.0, 1.0)))
 
     return {

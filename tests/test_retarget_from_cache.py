@@ -39,3 +39,20 @@ def test_retarget_clip_shape_and_validity():
     limits = retargeting.optimizer.robot.joint_limits  # (22,2)
     lo, hi = limits[:, 0] - 2e-3, limits[:, 1] + 2e-3
     assert (res["qpos"] >= lo).all() and (res["qpos"] <= hi).all()
+
+
+@pytest.mark.skipif(not CLIP.exists(), reason="cache clip not present")
+def test_tracking_angle_validity():
+    # Acceptance: native vector baseline must track human directions well (per-frame frame correct).
+    import importlib.util
+    mod = _load_driver()
+    mspec = importlib.util.spec_from_file_location("ha4_metrics", DRIVER.parent / "ha4_metrics.py")
+    M = importlib.util.module_from_spec(mspec)
+    sys.modules["ha4_metrics"] = M
+    mspec.loader.exec_module(M)
+    from dex_retargeting.robot_wrapper import RobotWrapper
+    rt = mod.build_ha4_retargeting()
+    res = mod.retarget_clip(rt, str(CLIP))
+    robot = RobotWrapper(M.HA4_URDF)
+    metrics = M.clip_metrics(res["qpos"], res["dof_joint_names"], str(CLIP), robot, res["scaling_factor"])
+    assert metrics["tracking_angle_median_deg"] < 10.0, metrics["tracking_angle_median_deg"]
