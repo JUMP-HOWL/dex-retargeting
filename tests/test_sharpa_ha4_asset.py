@@ -1,8 +1,6 @@
 import re
 from pathlib import Path
 
-import pytest
-
 from dex_retargeting.robot_wrapper import RobotWrapper
 
 REPO = Path(__file__).resolve().parents[1]

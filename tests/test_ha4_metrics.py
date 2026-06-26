@@ -3,7 +3,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import pytest
 
 REPO = Path(__file__).resolve().parents[1]
 MOD = REPO / "example" / "vector_retargeting" / "ha4_metrics.py"

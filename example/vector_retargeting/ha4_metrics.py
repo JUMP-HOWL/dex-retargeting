@@ -6,7 +6,6 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO / "src"))
 
-from dex_retargeting.robot_wrapper import RobotWrapper  # noqa: E402
 from pytransform3d import rotations as pr  # noqa: E402
 
 TIP_LINKS = [
