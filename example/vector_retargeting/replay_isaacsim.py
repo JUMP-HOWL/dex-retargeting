@@ -48,15 +48,18 @@ def main():
     from isaacsim.simulation_app import SimulationApp  # IsaacSim 2.x entrypoint
     sim_app = SimulationApp({"headless": args.headless})
 
-    import numpy as np  # noqa
-    from pxr import UsdGeom  # noqa: F401
     from isaacsim.core.api import World
     from isaacsim.core.utils.stage import add_reference_to_stage
     from isaacsim.core.prims import SingleArticulation, SingleXFormPrim
 
     world = World(stage_units_in_meters=1.0)
-    add_reference_to_stage(usd_path="<resolved hand_usd>", prim_path="/World/HA4")
-    add_reference_to_stage(usd_path="<resolved obj_usd>", prim_path="/World/Cuboid")
+
+    _c = np.load(args.cache, allow_pickle=True)
+    hand_usd = remap_vepfs_path(str(_c["robot_hand_usd_path"]))
+    obj_usd = remap_vepfs_path(str(_c["object_usd_path"]))
+
+    add_reference_to_stage(usd_path=hand_usd, prim_path="/World/HA4")
+    add_reference_to_stage(usd_path=obj_usd, prim_path="/World/Cuboid")
     hand = SingleArticulation(prim_path="/World/HA4")
     cube = SingleXFormPrim(prim_path="/World/Cuboid")
     world.reset()
