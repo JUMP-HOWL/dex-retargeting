@@ -15,4 +15,6 @@ imgui.ini
 /.idea
 /log
 /temp/
-*.egg-infoexample/vector_retargeting/data/ha4_baseline/
+*.egg-info
+example/vector_retargeting/data/ha4_baseline/
+
