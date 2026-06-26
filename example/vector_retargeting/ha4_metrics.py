@@ -64,6 +64,14 @@ def clip_metrics(baseline_qpos, baseline_dof_names, cache_npz_path, robot, scali
     Rm = d["robot_hand_mano_to_robot_local_rotation"].astype(float)
     haa = d["hand_orientations_axis_angle"].astype(float)
     fidx = d["robot_hand_human_finger_idxs"]
+    # This baseline assumes the cache keypoint convention used by the driver: origin = keypoint 0
+    # and the 5 fingertips at robot_hand_human_finger_idxs == [16,17,18,19,20] (thumb..pinky),
+    # matching the config's target_link_human_indices. Fail loudly if a future dataset diverges,
+    # rather than silently measuring a reference that differs from what the retargeter optimized.
+    assert [int(x) for x in np.asarray(fidx).tolist()] == [16, 17, 18, 19, 20], (
+        "tracking-angle metric assumes fingertip keypoint idxs [16,17,18,19,20]; "
+        "got %s — driver/metric reference would diverge" % [int(x) for x in np.asarray(fidx).tolist()]
+    )
     origin_pos = _origin_position(robot, baseline_qpos, baseline_dof_names)
     robot_vec = tip_base - origin_pos[:, None, :]                        # (T,5,3)
     human_vec = np.zeros_like(robot_vec)
