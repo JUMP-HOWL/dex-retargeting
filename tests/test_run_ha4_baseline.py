@@ -30,3 +30,4 @@ def test_run_batch_two_clips(tmp_path):
     assert (tmp_path / "report.csv").exists()
     assert (tmp_path / "report_rmse.png").exists()
     assert out["summary"][1.25]["n"] == 2
+    assert len(list(tmp_path.glob("baseline_*.npz"))) == 2

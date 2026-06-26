@@ -19,8 +19,10 @@ def run_batch(cache_dir, out_dir, scalings=DEFAULT_SCALINGS, limit=None):
     cache_dir, out_dir = Path(cache_dir), Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     clips = sorted(cache_dir.glob("*_ha4_contact.npz"))
-    if limit:
+    if limit is not None:
         clips = clips[:limit]
+    if not clips:
+        raise SystemExit(f"no *_ha4_contact.npz files found in {cache_dir}")
     robot = RobotWrapper(M.HA4_URDF)
 
     rows = []
@@ -70,6 +72,7 @@ def _plot_rmse(rmse_accum, dof_names, out_png):
     ax.set_xticks(x); ax.set_xticklabels(dof_names, rotation=90, fontsize=6)
     ax.set_ylabel("per-joint RMSE vs d20 (deg)"); ax.legend(); fig.tight_layout()
     fig.savefig(out_png, dpi=120)
+    plt.close(fig)
 
 
 def main():
